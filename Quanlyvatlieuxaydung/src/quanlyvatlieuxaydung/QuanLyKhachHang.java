@@ -17,6 +17,7 @@ public class QuanLyKhachHang extends javax.swing.JFrame {
      */
     public QuanLyKhachHang() {
         initComponents();
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
          setResizable(false);
       
         // Không cho sửa trực tiếp dữ liệu trên bảng

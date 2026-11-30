@@ -149,6 +149,9 @@ form.setVisible(true);
 
     private void btnNhaCungCap1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNhaCungCap1ActionPerformed
         // TODO add your handling code here:
+        QuanLyNhaCungCap form = new QuanLyNhaCungCap();
+    form.setLocationRelativeTo(null);
+    form.setVisible(true);
     }//GEN-LAST:event_btnNhaCungCap1ActionPerformed
 
     private void btnSanPham1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSanPham1ActionPerformed
