@@ -17,6 +17,8 @@ public class QuanLyKhachHang extends javax.swing.JFrame {
      */
     public QuanLyKhachHang() {
         initComponents();
+         setResizable(false);
+      
         // Không cho sửa trực tiếp dữ liệu trên bảng
         tblKhachHang.setDefaultEditor(Object.class, null);
         taiDanhSachKhachHang();
