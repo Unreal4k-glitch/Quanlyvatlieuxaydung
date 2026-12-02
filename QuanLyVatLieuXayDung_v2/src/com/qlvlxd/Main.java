@@ -8,6 +8,12 @@ import java.util.Map;
 import com.qlvlxd.view.SanPhamPanel;
 import com.qlvlxd.view.QuanLyNhaCungCap;
 import com.qlvlxd.view.NhanVienPanel;
+import com.qlvlxd.view.HoaDonPanel;
+import com.qlvlxd.view.ThongKePanel;
+import com.qlvlxd.dao.ThongKeDAO;
+import java.text.DecimalFormat;
+import com.qlvlxd.dao.ThongKeDAO;
+import java.text.DecimalFormat;
 
 
 
@@ -37,6 +43,13 @@ public class Main {
 
     // CardLayout dùng để chuyển giao diện
     private CardLayout cardLayout;
+    // DAO dùng để lấy dữ liệu thống kê
+private ThongKeDAO thongKeDAO = new ThongKeDAO();
+
+// Các nhãn hiển thị số liệu trên trang chủ
+private JLabel lblDashboardDoanhThu;
+private JLabel lblDashboardHoaDon;
+private JLabel lblDashboardSanPham;
 
     // Lưu các nút menu
     private Map<String, JButton> menuButtons =
@@ -327,15 +340,17 @@ addMenuButton(sidebar, "Thống kê", "statistics");
         "supplier"
 );
 
+        
         contentPanel.add(
-                createPlaceholderPanel("Quản lý hóa đơn"),
+                new HoaDonPanel(),
                 "invoice"
         );
 
+
         contentPanel.add(
-                createPlaceholderPanel("Thống kê"),
-                "statistics"
-        );
+        new ThongKePanel(),
+        "statistics"
+);
 
         mainPanel.add(
                 header,
@@ -352,78 +367,230 @@ addMenuButton(sidebar, "Thống kê", "statistics");
 
     // ================= DASHBOARD =================
 
-    private JPanel createDashboardPanel() {
+    
+private JPanel createDashboardPanel() {
 
-        JPanel panel = new JPanel(
-                new BorderLayout()
+    JPanel panel = new JPanel(new BorderLayout(20, 20));
+    panel.setBackground(BACKGROUND_COLOR);
+    panel.setBorder(
+            BorderFactory.createEmptyBorder(5, 5, 5, 5)
+    );
+
+    // Phần lời chào
+    JPanel pnlLoiChao = new JPanel();
+    pnlLoiChao.setLayout(
+            new BoxLayout(pnlLoiChao, BoxLayout.Y_AXIS)
+    );
+    pnlLoiChao.setOpaque(false);
+
+    JLabel lblTieuDe = new JLabel("Tổng quan");
+    lblTieuDe.setFont(
+            new Font("Segoe UI", Font.BOLD, 28)
+    );
+    lblTieuDe.setForeground(TEXT_COLOR);
+
+    JLabel lblChaoMung = new JLabel(
+            "Chào mừng đến với hệ thống quản lý"
+    );
+    lblChaoMung.setFont(
+            new Font("Segoe UI", Font.BOLD, 20)
+    );
+    lblChaoMung.setForeground(
+            new Color(51, 65, 85)
+    );
+
+    JLabel lblMoTa = new JLabel(
+            "Phần mềm quản lý cửa hàng vật liệu xây dựng"
+    );
+    lblMoTa.setFont(
+            new Font("Segoe UI", Font.PLAIN, 14)
+    );
+    lblMoTa.setForeground(
+            new Color(100, 116, 139)
+    );
+
+    pnlLoiChao.add(lblTieuDe);
+    pnlLoiChao.add(Box.createVerticalStrut(20));
+    pnlLoiChao.add(lblChaoMung);
+    pnlLoiChao.add(Box.createVerticalStrut(8));
+    pnlLoiChao.add(lblMoTa);
+
+    // Nút làm mới
+    JButton btnLamMoi = new JButton("Làm mới");
+    btnLamMoi.setFont(
+            new Font("Segoe UI", Font.BOLD, 13)
+    );
+    btnLamMoi.setBackground(
+            new Color(52, 152, 219)
+    );
+    btnLamMoi.setForeground(Color.WHITE);
+    btnLamMoi.setFocusPainted(false);
+
+    btnLamMoi.addActionListener(
+            e -> loadDashboardThongKe()
+    );
+
+    JPanel pnlTop = new JPanel(new BorderLayout());
+    pnlTop.setOpaque(false);
+    pnlTop.add(pnlLoiChao, BorderLayout.CENTER);
+    pnlTop.add(btnLamMoi, BorderLayout.EAST);
+
+    panel.add(pnlTop, BorderLayout.NORTH);
+    // Panel chứa banner và nội dung trang chủ
+JPanel pnlCenter = new JPanel();
+
+pnlCenter.setLayout(
+        new BoxLayout(pnlCenter, BoxLayout.Y_AXIS)
+);
+pnlCenter.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+pnlCenter.setBackground(BACKGROUND_COLOR);
+
+// Thêm banner lên trên
+pnlCenter.add(createBanner());
+// Khoảng cách giữa banner và phần giới thiệu
+pnlCenter.add(Box.createVerticalStrut(20));
+
+// Thêm phần giới thiệu chung
+pnlCenter.add(createIntroPanel());
+
+// Khoảng cách giữa banner và nội dung
+pnlCenter.add(Box.createVerticalStrut(20));
+
+// Thêm nội dung trang chủ bên dưới banner
+// Thêm banner vào panel trung tâm
+
+
+// Đưa panel trung gian vào trang chủ
+JScrollPane scrollPane = new JScrollPane(pnlCenter);
+
+scrollPane.setVerticalScrollBarPolicy(
+    JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
+);
+
+scrollPane.setHorizontalScrollBarPolicy(
+    JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+);
+
+scrollPane.setBorder(null);
+
+panel.add(scrollPane, BorderLayout.CENTER);
+
+    // Các thẻ thống kê
+    JPanel pnlCards = new JPanel(
+            new GridLayout(1, 3, 20, 20)
+    );
+    pnlCards.setOpaque(false);
+
+    lblDashboardDoanhThu = new JLabel("0 VNĐ");
+    lblDashboardHoaDon = new JLabel("0");
+    lblDashboardSanPham = new JLabel("0");
+
+    pnlCards.add(
+            createDashboardCard(
+                    "TỔNG DOANH THU",
+                    lblDashboardDoanhThu,
+                    new Color(46, 204, 113)
+            )
+    );
+
+    pnlCards.add(
+            createDashboardCard(
+                    "SỐ HÓA ĐƠN",
+                    lblDashboardHoaDon,
+                    new Color(52, 152, 219)
+            )
+    );
+
+    pnlCards.add(
+            createDashboardCard(
+                    "SẢN PHẨM ĐÃ BÁN",
+                    lblDashboardSanPham,
+                    new Color(243, 156, 18)
+            )
+    );
+
+    JPanel pnlNoiDung = new JPanel(new BorderLayout());
+    pnlNoiDung.setOpaque(false);
+    pnlNoiDung.add(pnlCards, BorderLayout.NORTH);
+
+    
+
+    loadDashboardThongKe();
+
+    return panel;
+}
+
+private JPanel createDashboardCard(
+        String tieuDe,
+        JLabel lblGiaTri,
+        Color mau
+) {
+    JPanel card = new JPanel(new BorderLayout(10, 20));
+
+    card.setBackground(Color.WHITE);
+    card.setBorder(
+            BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(
+                            new Color(220, 225, 230)
+                    ),
+                    BorderFactory.createEmptyBorder(
+                            22, 22, 22, 22
+                    )
+            )
+    );
+
+    JLabel lblTen = new JLabel(tieuDe);
+    lblTen.setFont(
+            new Font("Segoe UI", Font.BOLD, 14)
+    );
+    lblTen.setForeground(
+            new Color(100, 110, 120)
+    );
+
+    lblGiaTri.setFont(
+            new Font("Segoe UI", Font.BOLD, 25)
+    );
+    lblGiaTri.setForeground(mau);
+
+    card.add(lblTen, BorderLayout.NORTH);
+    card.add(lblGiaTri, BorderLayout.CENTER);
+
+    return card;
+}
+
+private void loadDashboardThongKe() {
+    try {
+        DecimalFormat df = new DecimalFormat("#,##0");
+
+        lblDashboardDoanhThu.setText(
+                df.format(thongKeDAO.getTongDoanhThu())
+                + " VNĐ"
         );
 
-        panel.setBackground(BACKGROUND_COLOR);
-
-        JLabel title = new JLabel("Tổng quan");
-
-        title.setFont(
-                new Font("Segoe UI", Font.BOLD, 26)
+        lblDashboardHoaDon.setText(
+                df.format(thongKeDAO.getSoHoaDon())
         );
 
-        title.setForeground(TEXT_COLOR);
-
-        title.setBorder(
-                BorderFactory.createEmptyBorder(
-                        0, 0, 20, 0
+        lblDashboardSanPham.setText(
+                df.format(
+                        thongKeDAO.getTongSanPhamDaBan()
                 )
         );
 
-        JPanel dashboardContent = new JPanel();
-
-        dashboardContent.setBackground(BACKGROUND_COLOR);
-
-        dashboardContent.setLayout(
-                new BoxLayout(
-                        dashboardContent,
-                        BoxLayout.Y_AXIS
-                )
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(
+                frame,
+                "Không thể tải dữ liệu trang chủ!\n"
+                + e.getMessage(),
+                "Lỗi",
+                JOptionPane.ERROR_MESSAGE
         );
 
-        JLabel welcome = new JLabel(
-                "Chào mừng đến với hệ thống quản lý"
-        );
-
-        welcome.setFont(
-                new Font("Segoe UI", Font.BOLD, 22)
-        );
-
-        welcome.setForeground(TEXT_COLOR);
-
-        JLabel description = new JLabel(
-                "Phần mềm quản lý cửa hàng vật liệu xây dựng"
-        );
-
-        description.setFont(
-                new Font("Segoe UI", Font.PLAIN, 14)
-        );
-
-        description.setForeground(
-                new Color(100, 116, 139)
-        );
-
-        dashboardContent.add(welcome);
-
-        dashboardContent.add(
-                Box.createVerticalStrut(10)
-        );
-
-        dashboardContent.add(description);
-
-        panel.add(title, BorderLayout.NORTH);
-
-        panel.add(
-                dashboardContent,
-                BorderLayout.CENTER
-        );
-
-        return panel;
+        e.printStackTrace();
     }
+}
+
 
     // ================= PLACEHOLDER =================
 
@@ -468,4 +635,126 @@ addMenuButton(sidebar, "Thống kê", "statistics");
 
         return panel;
     }
+    
+private JLabel createBanner() {
+    String imagePath = "images/banner.png";
+
+    ImageIcon originalIcon = new ImageIcon(imagePath);
+
+    // Lấy ảnh gốc
+    Image originalImage = originalIcon.getImage();
+
+    // Thu nhỏ ảnh, giữ nguyên tỷ lệ
+    int bannerWidth = 900;
+    int bannerHeight = 503;
+
+    Image scaledImage = originalImage.getScaledInstance(
+        bannerWidth,
+        bannerHeight,
+        Image.SCALE_SMOOTH
+    );
+
+    ImageIcon bannerIcon = new ImageIcon(scaledImage);
+
+    JLabel lblBanner = new JLabel(bannerIcon);
+
+// Căn ảnh vào giữa
+lblBanner.setHorizontalAlignment(SwingConstants.CENTER);
+
+// Căn JLabel vào giữa panel
+lblBanner.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+return lblBanner;
+}
+
+private JPanel createIntroPanel() {
+    JPanel panel = new JPanel();
+    panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+    panel.setBackground(Color.WHITE);
+    panel.setAlignmentX(Component.CENTER_ALIGNMENT);
+    panel.setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
+
+    // Tiêu đề giới thiệu
+    JLabel lblTitle = new JLabel(
+        "GIỚI THIỆU HỆ THỐNG QUẢN LÝ VẬT LIỆU XÂY DỰNG"
+    );
+    lblTitle.setFont(new Font("Arial", Font.BOLD, 22));
+    lblTitle.setForeground(new Color(35, 75, 120));
+    lblTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+    // Nội dung giới thiệu
+    JTextArea txtIntro = new JTextArea(
+        "Phần mềm quản lý vật liệu xây dựng được xây dựng nhằm hỗ trợ "
+        + "cửa hàng quản lý hoạt động kinh doanh một cách thuận tiện và hiệu quả.\n\n"
+        + "Hệ thống giúp theo dõi thông tin sản phẩm, nhân viên, khách hàng, "
+        + "nhà cung cấp và hóa đơn. Đồng thời, chức năng thống kê hỗ trợ "
+        + "người quản lý nắm bắt tình hình doanh thu và hoạt động bán hàng."
+    );
+
+    txtIntro.setFont(new Font("Arial", Font.PLAIN, 15));
+    txtIntro.setForeground(new Color(80, 80, 80));
+    txtIntro.setBackground(Color.WHITE);
+    txtIntro.setLineWrap(true);
+    txtIntro.setWrapStyleWord(true);
+    txtIntro.setEditable(false);
+    txtIntro.setFocusable(false);
+
+    // Các ô giới thiệu chức năng
+    JPanel pnlFeatures = new JPanel(new GridLayout(1, 3, 15, 0));
+    pnlFeatures.setBackground(Color.WHITE);
+
+    pnlFeatures.add(createFeatureCard(
+        "QUẢN LÝ SẢN PHẨ",
+        "Theo dõi thông tin và danh sách vật liệu xây dựng."
+    ));
+
+    pnlFeatures.add(createFeatureCard(
+        "QUẢN LÝ KHÁCH HÀNG",
+        "Lưu trữ và quản lý thông tin khách hàng."
+    ));
+
+    pnlFeatures.add(createFeatureCard(
+        "QUẢN LÝ HÓA ĐƠN",
+        "Hỗ trợ lập hóa đơn và theo dõi giao dịch."
+    ));
+
+    panel.add(lblTitle);
+    panel.add(Box.createVerticalStrut(15));
+    panel.add(txtIntro);
+    panel.add(Box.createVerticalStrut(20));
+    panel.add(pnlFeatures);
+
+    return panel;
+}
+
+private JPanel createFeatureCard(String title, String description) {
+    JPanel card = new JPanel();
+    card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+    card.setBackground(new Color(245, 248, 252));
+    card.setBorder(BorderFactory.createCompoundBorder(
+        BorderFactory.createLineBorder(new Color(220, 230, 240)),
+        BorderFactory.createEmptyBorder(15, 15, 15, 15)
+    ));
+
+    JLabel lblTitle = new JLabel(title);
+    lblTitle.setFont(new Font("Arial", Font.BOLD, 15));
+    lblTitle.setForeground(new Color(35, 75, 120));
+    lblTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+    JLabel lblDescription = new JLabel(
+        "<html><div style='width:200px;'>"
+        + description
+        + "</div></html>"
+    );
+    lblDescription.setFont(new Font("Arial", Font.PLAIN, 13));
+    lblDescription.setForeground(new Color(90, 90, 90));
+    lblDescription.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+    card.add(lblTitle);
+    card.add(Box.createVerticalStrut(10));
+    card.add(lblDescription);
+
+    return card;
+}
+
 }

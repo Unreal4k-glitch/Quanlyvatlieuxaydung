@@ -70,8 +70,27 @@ public class NhanVienPanel extends JPanel {
         JPanel pnlContent = new JPanel(new BorderLayout(15, 0));
         pnlContent.setOpaque(false);
 
-        pnlContent.add(taoFormNhanVien(), BorderLayout.WEST);
-        pnlContent.add(taoBangNhanVien(), BorderLayout.CENTER);
+        // Form nhập thông tin nhân viên
+JPanel pnlFormNhanVien = taoFormNhanVien();
+
+JScrollPane scrollForm = new JScrollPane(pnlFormNhanVien);
+
+scrollForm.setPreferredSize(new Dimension(390, 650));
+
+scrollForm.setVerticalScrollBarPolicy(
+        JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
+);
+
+scrollForm.setHorizontalScrollBarPolicy(
+        JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+);
+
+scrollForm.setBorder(null);
+
+pnlContent.add(scrollForm, BorderLayout.WEST);
+
+// Bảng danh sách nhân viên
+pnlContent.add(taoBangNhanVien(), BorderLayout.CENTER);
 
         pnlMain.add(pnlContent, BorderLayout.CENTER);
 
@@ -86,7 +105,7 @@ public class NhanVienPanel extends JPanel {
 
         pnlForm.setBackground(Color.WHITE);
 
-        pnlForm.setPreferredSize(new Dimension(350, 0));
+        pnlForm.setPreferredSize(new Dimension(350, 700));
 
         pnlForm.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(
