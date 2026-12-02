@@ -6,6 +6,8 @@ import java.awt.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import com.qlvlxd.view.SanPhamPanel;
+import com.qlvlxd.view.QuanLyNhaCungCap;
+import com.qlvlxd.view.NhanVienPanel;
 
 
 
@@ -153,17 +155,20 @@ public class Main {
         sidebar.add(Box.createVerticalStrut(20));
 
         // Sáu mục menu
-        addMenuButton(sidebar, "Trang chủ", "home");
+        // Bảy mục menu
+addMenuButton(sidebar, "Trang chủ", "home");
 
-        addMenuButton(sidebar, "Sản phẩm", "product");
+addMenuButton(sidebar, "Sản phẩm", "product");
 
-        addMenuButton(sidebar, "Khách hàng", "customer");
+addMenuButton(sidebar, "Nhân viên", "employee");
 
-        addMenuButton(sidebar, "Nhà cung cấp", "supplier");
+addMenuButton(sidebar, "Khách hàng", "customer");
 
-        addMenuButton(sidebar, "Hóa đơn", "invoice");
+addMenuButton(sidebar, "Nhà cung cấp", "supplier");
 
-        addMenuButton(sidebar, "Thống kê", "statistics");
+addMenuButton(sidebar, "Hóa đơn", "invoice");
+
+addMenuButton(sidebar, "Thống kê", "statistics");
 
         return sidebar;
     }
@@ -307,6 +312,10 @@ public class Main {
         "product"
 );
         contentPanel.add(
+        new NhanVienPanel(),
+        "employee"
+);
+        contentPanel.add(
         new KhachHangPanel(),
         "customer"
 );
@@ -314,9 +323,9 @@ public class Main {
         
 
         contentPanel.add(
-                createPlaceholderPanel("Quản lý nhà cung cấp"),
-                "supplier"
-        );
+        new QuanLyNhaCungCap(),
+        "supplier"
+);
 
         contentPanel.add(
                 createPlaceholderPanel("Quản lý hóa đơn"),
